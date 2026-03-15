@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+.body{
+  background-color: black;
+}
+
+/* Bot Animations */
+.bot-figure {
+  animation: float 4s ease-in-out infinite;
+  transition: all 0.5s ease;
+}
+
+/* Master Mode specific animation (faster/shaky) */
+.master-active {
+  animation: float-angry 2s ease-in-out infinite !important;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px) translateX(0px); }
+  25% { transform: translateY(-10px) translateX(5px); }
+  50% { transform: translateY(-20px) translateX(-5px); }
+  75% { transform: translateY(-10px) translateX(-8px); }
+}
+
+@keyframes float-angry {
+  0%, 100% { transform: translateY(-15px) translateX(0px); }
+  50% { transform: translateY(-25px) translateX(2px) rotate(2deg); }
+}
+
+@keyframes scan {
+  0% { top: 0%; }
+  100% { top: 100%; }
+}
+
+@keyframes shadow {
+  0%, 100% { transform: scale(1); opacity: 0.3; }
+  50% { transform: scale(0.7); opacity: 0.1; }
+}
+
+.animate-scan {
+  animation: scan 2s linear infinite;
+}
+
+.animate-shadow {
+  animation: shadow 4s ease-in-out infinite;
+}
+
+
+@keyframes modalPop {
+  0% { opacity: 0; transform: scale(0.5); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.animate-in {
+  animation: modalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.floating-lines-container {
+  width: 100%;
+  height: 100%;
+  position: relative; 
+  overflow: hidden;
+}
