@@ -11,14 +11,18 @@ const ResultModal = ({ winner, resetGame, gameMode }) => {
             <div className={`p-8 rounded-3xl border-4 text-center shadow-[0_0_50px_rgba(0,0,0,0.5)] transition-all transform scale-110
                 ${isBotWin ? 'bg-slate-900 border-red-600' : 'bg-slate-900 border-indigo-500'}`}>
                 
-                <h2 className={`text-5xl font-black mb-4 tracking-tighter
-                    ${isBotWin ? 'text-red-500' : 'text-indigo-400'}`}>
-                    {winner === 'X' ? 'PLAYER X' : 'PLAYER O'}
-                </h2>
-                
-                <p className={`text-3xl font-bold text-white ${gameMode === "Local" ? "mb-8" : "mb-2"}`}>
+
+                 <h2 className={`text-6xl font-bold text-white ${gameMode === "Local" ? "mb-8" : "mb-2"}`}>
                     {gameMode === "Local" ? 'VICTORY' : (winner === 'X' ? 'VICTORY' : 'LOOSE ')}
+                </h2>
+
+
+                <p className={`text-2xl font-black mt-4 mb-4 tracking-tighter
+                    ${isBotWin ? 'text-red-400' : 'text-indigo-400'}`}>
+                       {gameMode === 'Master' &&  'Mode : MASTER BOT'}
                 </p>
+                
+               
 
                 {gameMode !== "Local" && (
                     <p className="text-gray-400 mb-8 italic">
