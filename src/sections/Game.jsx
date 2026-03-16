@@ -23,6 +23,10 @@ const [resetKey, setResetKey] = useState(0);
     else setScores(prev => ({ ...prev, o: prev.o + 1 }));
   };
 
+  const resetScores = () => {
+    setScores({ x: 0, o: 0 });
+  };
+
  // This function must be passed to Grid
 const handleWin = (winningPlayer) => {
     setWinner(winningPlayer); // This triggers the Modal
@@ -51,6 +55,7 @@ const resetGame = () => {
         gameMode={gameMode} 
         setGameMode={setGameMode} 
         botMessage={botMessage}
+        resetScores={resetScores}
       />
       
       {/* Mobile Bot Message Box */}

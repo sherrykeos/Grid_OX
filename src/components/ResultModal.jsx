@@ -12,8 +12,10 @@ const ResultModal = ({ winner, resetGame, gameMode }) => {
                 ${isBotWin ? 'bg-slate-900 border-red-600' : 'bg-slate-900 border-indigo-500'}`}>
                 
 
-                 <h2 className={`text-6xl font-bold text-white ${gameMode === "Local" ? "mb-8" : "mb-2"}`}>
-                    {gameMode === "Local" ? 'VICTORY' : (winner === 'X' ? 'VICTORY' : 'LOOSE ')}
+                 <h2 className={`text-2xl md:text-2xl font-bold text-white ${gameMode === "Local" ? "mb-8" : "mb-2"}`}>
+                    <p className='text-5xl mb-3 '>WINNER 👑 </p>
+                    {gameMode === "Local" ? `PLAYER ${winner}` : (winner === 'X' ? 'VICTORY' : 'LOOSE ')}
+                    
                 </h2>
 
 

@@ -1,6 +1,18 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { getNormalMove, getMasterMove } from '../utils/bot';
 import { getRandomInsult } from '../utils/insults';
+
+const lineMap = {
+    "0,1,2": { x1: "10%", y1: "18%", x2: "90%", y2: "18%" },
+    "3,4,5": { x1: "10%", y1: "50%", x2: "90%", y2: "50%" },
+    "6,7,8": { x1: "10%", y1: "82%", x2: "90%", y2: "82%" },
+    "0,3,6": { x1: "18%", y1: "10%", x2: "18%", y2: "90%" },
+    "1,4,7": { x1: "50%", y1: "10%", x2: "50%", y2: "90%" },
+    "2,5,8": { x1: "82%", y1: "10%", x2: "82%", y2: "90%" },
+    "0,4,8": { x1: "10%", y1: "10%", x2: "90%", y2: "90%" },
+    "2,4,6": { x1: "90%", y1: "10%", x2: "10%", y2: "90%" },
+};
 
 const Grid = ({ count, setCount, updateScore, gameMode, setBotMessage, handleWin }) => {
     // We use a proper state for the board so React handles the disappearing pieces
@@ -10,6 +22,7 @@ const Grid = ({ count, setCount, updateScore, gameMode, setBotMessage, handleWin
     // These track the order of indices for each player
     const [xQueue, setXQueue] = useState([]); 
     const [oQueue, setOQueue] = useState([]);
+    const [winningCells, setWinningCells] = useState([]);
 
 
     useEffect(() => {
@@ -86,11 +99,23 @@ const Grid = ({ count, setCount, updateScore, gameMode, setBotMessage, handleWin
         for (let pattern of winPatterns) {
             const [a, b, c] = pattern;
             if (board[a] && board[a] === board[b] && board[a] === board[c]) {
-                handleWin(board[a]);
+                if (winningCells.length === 0) {
+                    setWinningCells(pattern);
+                    setLock(true);
+                }
                 break;
             }
         }
     }, [board]);
+
+    useEffect(() => {
+        if (winningCells.length > 0) {
+            const timer = setTimeout(() => {
+                handleWin(board[winningCells[0]]);
+            }, 1200);
+            return () => clearTimeout(timer);
+        }
+    }, [winningCells, handleWin, board]);
 
 
 
@@ -102,6 +127,7 @@ const Grid = ({ count, setCount, updateScore, gameMode, setBotMessage, handleWin
         setOQueue([]);
         setCount(0);
         setLock(false);
+        setWinningCells([]);
     };
 
 
@@ -126,30 +152,48 @@ useEffect(() => {
 
     return (
         <div className='flex flex-col items-center'>
-            <div className='grid grid-cols-3 mt-6 gap-3 bg-gray-800 p-3 rounded-2xl shadow-2xl'>
-                {board.map((cell, index) => {
-                    // Check if this specific cell is the "next to disappear"
-                    const isNextX = xQueue.length === 3 && xQueue[0] === index && count % 2 === 0;
-                    const isNextO = oQueue.length === 3 && oQueue[0] === index && count % 2 !== 0;
-                    
-
-                    return (
-                        <div 
-                            key={index}
-                            className={`
-                                w-24 h-24 bg-gray-900 rounded-xl flex items-center justify-center 
-                                text-5xl font-bold cursor-pointer transition-all duration-300
-                                hover:bg-gray-700
-                                ${cell === 'X' ? 'text-cyan-500' : 'text-pink-500'}
-                                ${ (isNextX || isNextO) ? 'opacity-40 animate-pulse scale-90' : 'opacity-100' }
-                                
-                            `}
-                            onClick={() => toggel(index)}
-                        >
-                            {cell}
-                        </div>
-                    );
-                })}
+            <div className='relative mt-6'>
+                <div className='grid grid-cols-3 gap-3 bg-gray-800 p-3 rounded-2xl shadow-2xl'>
+                    {board.map((cell, index) => {
+                        // Check if this specific cell is the "next to disappear"
+                        const isNextX = xQueue.length === 3 && xQueue[0] === index && count % 2 === 0;
+                        const isNextO = oQueue.length === 3 && oQueue[0] === index && count % 2 !== 0;
+                        const isWinningCell = winningCells.includes(index);
+                        
+                        return (
+                            <div 
+                                key={index}
+                                className={`
+                                    w-24 h-24 bg-gray-900 rounded-xl flex items-center justify-center 
+                                    text-5xl font-bold cursor-pointer transition-all duration-300
+                                    hover:bg-gray-700
+                                    ${cell === 'X' ? 'text-cyan-500' : 'text-pink-500'}
+                                    ${ (isNextX || isNextO) && !winningCells.length ? 'opacity-40 animate-pulse scale-90' : 'opacity-100' }
+                                    ${ isWinningCell ? 'scale-110 shadow-[inset_0_0_20px_rgba(255,255,255,0.1)] z-10' : '' }
+                                `}
+                                onClick={() => toggel(index)}
+                            >
+                                {cell}
+                            </div>
+                        );
+                    })}
+                </div>
+                {winningCells.length > 0 && (
+                    <svg className="absolute inset-0 w-full h-full pointer-events-none z-20" style={{ filter: `drop-shadow(0 0 10px ${board[winningCells[0]] === 'X' ? 'rgba(34, 211, 238, 0.8)' : 'rgba(236, 72, 153, 0.8)'})` }}>
+                        <motion.line 
+                            x1={lineMap[winningCells.join(',')].x1} 
+                            y1={lineMap[winningCells.join(',')].y1} 
+                            x2={lineMap[winningCells.join(',')].x2} 
+                            y2={lineMap[winningCells.join(',')].y2} 
+                            stroke={board[winningCells[0]] === 'X' ? '#22d3ee' : '#ec4899'} 
+                            strokeWidth="10" 
+                            strokeLinecap="round"
+                            initial={{ pathLength: 0, opacity: 0 }}
+                            animate={{ pathLength: 1, opacity: 1 }}
+                            transition={{ duration: 0.4, ease: "easeOut" }}
+                        />
+                    </svg>
+                )}
             </div>
 
             <button 
